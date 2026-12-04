@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --canvas: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #efede6;
+  --ink: #1b1a22;
+  --muted: #6d6b78;
+  --line: #e4e1d8;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #ecebfd;
+  --on-primary: #ffffff;
+  --danger: #dc2626;
+  --success: #16a34a;
+}
+
+ :root[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #0e0e13;
+    --surface: #17171f;
+    --surface-2: #20202b;
+    --ink: #ecebf3;
+    --muted: #9a98a8;
+    --line: #2a2a37;
+    --primary: #8b83ff;
+    --primary-hover: #a29bff;
+    --primary-soft: #24233d;
+    --on-primary: #0e0e13;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --shadow-card: 0 1px 2px rgb(20 18 40 / 6%);
+  --shadow-lift: 0 10px 30px rgb(20 18 40 / 14%);
+}
+
+/* Hero panel on the sign-in / register screens */
+@utility bg-hero {
+  background:
+    radial-gradient(900px 500px at 10% -10%, #7c3aed 0%, transparent 60%),
+    radial-gradient(700px 500px at 100% 100%, rgb(245 158 11 / 35%) 0%, transparent 55%),
+    linear-gradient(160deg, #1e1b4b, #312e81);
+}
+
+/* Tailwind's reset removes browser defaults, so restore the few we rely on */
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display font-semibold leading-tight tracking-tight;
+  }
+  h1 { @apply text-4xl; }
+  h2 { @apply text-3xl; }
+  h3 { @apply text-xl; }
+  h4 { @apply text-lg; }
+
+  a { @apply text-primary no-underline hover:underline; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-primary; }
+
+  input, select, textarea {
+    @apply rounded-xl border border-line bg-surface px-3 py-2 text-ink transition;
+    @apply focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/25;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    @apply size-4 p-0 accent-primary;
+  }
+
+  table {
+    @apply w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-line bg-surface;
+  }
+  th {
+    @apply border-b border-line bg-surface-2 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  td { @apply border-b border-line px-4 py-2.5 text-left; }
+  tbody tr:last-child td { @apply border-b-0; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink no-underline transition hover:bg-surface-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply border-transparent bg-primary text-on-primary hover:bg-primary-hover; }
+  .btn-sm { @apply px-3 py-1 text-[0.82rem]; }
+  .btn-block { @apply w-full px-4 py-3; }
+}
