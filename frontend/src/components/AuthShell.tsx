@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { APP_MARK, APP_NAME, APP_POINTS, APP_TAGLINE } from "../brand";
+import {
+  APP_DESCRIPTION,
+  APP_MARK,
+  APP_NAME,
+  APP_POINTS,
+  APP_TAGLINE,
+} from "../brand";
 
 interface Props {
   title: string;
@@ -10,19 +16,29 @@ interface Props {
 
 function Brand({ className = "" }: { className?: string }) {
   return (
-    <div className={`flex items-center gap-2.5 font-display text-xl font-bold ${className}`}>
+    <div
+      className={`flex items-center gap-2.5 font-display text-xl font-bold ${className}`}
+    >
       <span
         aria-hidden="true"
-        className="grid size-8 place-items-center rounded-[10px] bg-linear-to-br from-indigo-600 to-violet-600 text-base"
+        className="grid size-8 place-items-center rounded-[10px] text-base"
       >
-        {APP_MARK}
+        <img src={APP_MARK} alt={APP_NAME} className="size-full" />
       </span>
-      {APP_NAME}
+      <div className="flex flex-col leading-tight">
+        <span className="font-bold text-4xl">{APP_NAME}</span>
+        <span className="text-sm text-muted">{APP_DESCRIPTION}</span>
+      </div>
     </div>
   );
 }
 
-export default function AuthShell({ title, subtitle, children, footer }: Props) {
+export default function AuthShell({
+  title,
+  subtitle,
+  children,
+  footer,
+}: Props) {
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <aside className="hidden flex-col justify-between gap-8 bg-hero p-12 text-white lg:flex">
@@ -31,7 +47,7 @@ export default function AuthShell({ title, subtitle, children, footer }: Props) 
         <ul className="grid list-none gap-3 p-0">
           {APP_POINTS.map((p) => (
             <li key={p} className="flex items-center gap-2.5 opacity-90">
-              <span className="size-2 shrink-0 rounded-full bg-amber-500" />
+              <span className="size-2 shrink-0 rounded-full bg-accent" />
               {p}
             </li>
           ))}

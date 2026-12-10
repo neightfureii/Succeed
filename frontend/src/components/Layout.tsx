@@ -5,46 +5,35 @@ import {
   Compass,
   LayoutDashboard,
   Menu,
-  Moon,
   Package,
-  ShieldCheck,
-  Sun,
-  Users,
+  BuildingComplex,
   X,
+  Users,
+  LogOut,
+  User,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
-import { APP_MARK, APP_NAME } from "../brand";
+import { APP_DESCRIPTION, APP_MARK, APP_NAME } from "../brand";
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[0.92rem] font-medium no-underline transition-colors ${
     isActive
-      ? "bg-primary-soft font-semibold text-primary"
-      : "text-muted hover:bg-surface-2 hover:text-ink"
+      ? "bg-main-hover font-semibold text-ink"
+      : "text-white hover:bg-main-hover-muted hover:text-ink"
   }`;
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/inventory", label: "Inventory", icon: Package },
-  { to: "/employees", label: "Employees", icon: Users },
+  { to: "/projects", label: "Projects", icon: BuildingComplex },
   { to: "/accounts", label: "Accounts", icon: Calculator },
-  { to: "/vasthu", label: "Vasthu Calculator", icon: Compass },
 ];
 
 export default function Layout() {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">(() =>
-    document.documentElement.dataset.theme === "dark" ? "dark" : "light",
-  );
-  const initial = (user?.displayName ?? "?").trim().charAt(0).toUpperCase();
 
   const closeSidebar = () => setSidebarOpen(false);
-  const toggleTheme = () => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = nextTheme;
-    localStorage.setItem("succeed-homes-theme", nextTheme);
-    setTheme(nextTheme);
-  };
 
   return (
     <div className="flex min-h-screen bg-canvas text-ink">
@@ -59,24 +48,28 @@ export default function Layout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-canvas transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-main-bg transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between border-b border-line px-5">
+        <div className="flex h-16 items-center justify-between px-5">
           <Link
             to="/"
             onClick={closeSidebar}
             className="flex items-center gap-2.5 font-display text-xl font-bold text-ink no-underline"
           >
-            <span
-              aria-hidden="true"
-              className="grid size-8 place-items-center rounded-[10px] bg-linear-to-br from-indigo-600 to-violet-600 text-base text-white"
-            >
-              {APP_MARK}
-            </span>
-            <span className="truncate">{APP_NAME}</span>
+            <div aria-hidden="true" className="grid size-8 place-items-center">
+              <img src={APP_MARK} alt={APP_NAME} className="size-full" />
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className="truncate font-bold text-2xl text-white">
+                {APP_NAME}
+              </span>
+              <span className="truncate text-xs text-muted">
+                {APP_DESCRIPTION}
+              </span>
+            </div>
           </Link>
 
           <button
@@ -91,7 +84,7 @@ export default function Layout() {
 
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          <div className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-muted/70">
+          <div className="pb-2 text-xs font-semibold uppercase tracking-wider text-muted/70">
             Operations
           </div>
           {navItems.map(({ to, label, icon: Icon, end }) => (
@@ -107,59 +100,65 @@ export default function Layout() {
             </NavLink>
           ))}
 
+          <div className="pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-muted/70">
+            Planning
+          </div>
+          <NavLink to="/vasthu" onClick={closeSidebar} className={navLink}>
+            <Compass className="size-4 shrink-0" />
+            <span>Vasthu Calculator</span>
+          </NavLink>
+
           {user?.role === "admin" && (
             <>
-              <div className="px-3 pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-muted/70">
+              <div className="pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-muted/70">
                 Administration
               </div>
-              <NavLink to="/admin/users" onClick={closeSidebar} className={navLink}>
-                <ShieldCheck className="size-4 shrink-0" />
-                <span>Users & Roles</span>
+              <NavLink
+                to="/employees"
+                onClick={closeSidebar}
+                className={navLink}
+              >
+                <Users className="size-4 shrink-0" />
+                <span>Employees</span>
               </NavLink>
             </>
           )}
         </nav>
 
         {/* User Footer */}
-        <div className="border-t border-line p-3">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            className="mb-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-          >
-            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-            <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
-          </button>
-          <div className="flex items-center gap-3 rounded-xl bg-surface-2/60 p-2.5">
-            <span
-              aria-hidden="true"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-amber-500 to-red-500 text-sm font-bold text-white"
-            >
-              {initial}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-ink">
-                {user?.displayName}
-              </p>
-              <p className="truncate text-xs capitalize text-muted">
-                {user?.role ?? "Staff"}
-              </p>
-            </div>
+        <div className="p-3">
+          <div className="pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-muted/70">
+            Account
           </div>
-          <button
-            onClick={logout}
-            className="btn btn-sm mt-2 w-full justify-center"
-          >
-            Log out
-          </button>
+          <div className="flex justify-between">
+            <div className="flex items-center gap-3 rounded-xl p-2.5 cursor-pointer">
+              <span className="rounded-full bg-white p-3">
+                {/* <img src={user?.displayName} alt="Profile Image" /> */}
+                <User />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-white">
+                  {user?.displayName}
+                </p>
+                <p className="truncate text-xs capitalize text-muted">
+                  {user?.role ?? "Staff"}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={logout}
+              className="justify-center text-white cursor-pointer"
+            >
+              <LogOut />
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Main Content Wrapper */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-canvas/80 px-4 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-canvas/80 px-4 backdrop-blur-md lg:hidden">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
@@ -172,7 +171,7 @@ export default function Layout() {
         </header>
 
         {/* Page Content */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-5 sm:px-6 lg:px-8 lg:pt-8">
+        <main className="w-full flex-1 px-4 pb-12 pt-5 sm:px-6 lg:px-8 lg:pt-8">
           <Outlet />
         </main>
       </div>

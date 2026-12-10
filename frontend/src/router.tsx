@@ -1,15 +1,19 @@
-import { createBrowserRouter } from 'react-router-dom';
-import { RequireAuth, RequireRole } from './auth/guards';
-import Layout from './components/Layout';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
-import AdminUsersPage from './pages/AdminUsersPage';
-import NotFoundPage from './pages/NotFoundPage';
+import { createBrowserRouter } from "react-router-dom";
+import { RequireAuth, RequireRole } from "./auth/guards";
+import Layout from "./components/Layout";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import DashboardPage from "./pages/DashboardPage";
+import InventoryPage from "./pages/InventoryPage";
+import ProjectsPage from "./pages/ProjectsPage";
+import AccountsPage from "./pages/AccountsPage";
+import VasthuCalculator from "./pages/VasthuCalculator";
+import EmployeesPage from "./pages/EmployeesPage";
 
 export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
-  { path: '/register', element: <RegisterPage /> },
+  { path: "/login", element: <LoginPage /> },
+  { path: "/register", element: <RegisterPage /> },
   {
     element: <RequireAuth />,
     children: [
@@ -17,14 +21,17 @@ export const router = createBrowserRouter([
         element: <Layout />,
         children: [
           { index: true, element: <DashboardPage /> },
-        //   { path: 'notes', element: <NotesPage /> },
+          { path: "inventory", element: <InventoryPage /> },
+          { path: "projects", element: <ProjectsPage /> },
+          { path: "accounts", element: <AccountsPage /> },
+          { path: "vasthu", element: <VasthuCalculator /> },
           {
-            element: <RequireRole roles={['admin']} />,
-            children: [{ path: 'admin/users', element: <AdminUsersPage /> }],
+            element: <RequireRole roles={["admin"]} />,
+            children: [{ path: "employees", element: <EmployeesPage /> }],
           },
         ],
       },
     ],
   },
-  { path: '*', element: <NotFoundPage /> },
+  { path: "*", element: <NotFoundPage /> },
 ]);

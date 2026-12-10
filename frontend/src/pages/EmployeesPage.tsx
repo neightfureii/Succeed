@@ -3,7 +3,7 @@ import Alert from "../components/Alert";
 import { api, errMsg, type Role } from "../api";
 import { useAuth } from "../auth/AuthContext";
 
-interface AdminUser {
+interface Employee {
   id: number;
   email: string;
   username: string;
@@ -13,18 +13,18 @@ interface AdminUser {
   createdAt: string;
 }
 
-export default function AdminUsersPage() {
+export default function EmployeesPage() {
   const { user: me } = useAuth();
-  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [users, setUsers] = useState<Employee[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api<{ users: AdminUser[] }>("/users")
+    api<{ users: Employee[] }>("/users")
       .then((d) => setUsers(d.users))
       .catch((e) => setError(errMsg(e)));
   }, []);
 
-  async function patch(id: number, body: Partial<Pick<AdminUser, "role" | "isActive">>) {
+  async function patch(id: number, body: Partial<Pick<Employee, "role" | "isActive">>) {
     setError("");
     try {
       await api(`/users/${id}`, { method: "PATCH", body: JSON.stringify(body) });
