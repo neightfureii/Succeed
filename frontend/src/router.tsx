@@ -10,6 +10,7 @@ import ProjectsPage from "./pages/ProjectsPage";
 import AccountsPage from "./pages/AccountsPage";
 import VasthuCalculator from "./pages/VasthuCalculator";
 import EmployeesPage from "./pages/EmployeesPage";
+import ProfilePage from "./pages/ProfilePage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
           { path: "projects", element: <ProjectsPage /> },
           { path: "accounts", element: <AccountsPage /> },
           { path: "vasthu", element: <VasthuCalculator /> },
+          { path: "profile", element: <ProfilePage /> },
           {
             element: <RequireRole roles={["admin"]} />,
             children: [{ path: "employees", element: <EmployeesPage /> }],

@@ -141,4 +141,31 @@ router.get("/me", requireAuth, async (req, res) => {
   res.json({ user: publicUser(user) });
 });
 
+router.get("/profile", requireAuth, async (req, res) => {
+  const user = await prisma.user.findUnique({
+    where: { id: req.user!.sub },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      isActive: true,
+      createdAt: true,
+      employee: {
+        select: {
+          id: true,
+          fullName: true,
+          phone: true,
+          nic: true,
+          notes: true,
+          imgUrl: true,
+          designation: { select: { id: true, name: true } },
+        },
+      },
+    },
+  });
+
+  if (!user) throw new HttpError(401, "User not found");
+  res.json({ user });
+});
+
 export default router;

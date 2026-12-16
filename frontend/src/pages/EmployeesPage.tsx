@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import type { ComponentProps } from "react";
+import { api, errMsg } from "../api";
 import PageHeader from "../components/PageHeader";
 import PageSummary from "../components/PageSummary";
 import PageFilters from "../components/PageFilters";
+import AddNewEmployeeDrawer from "../components/AddNewEmployeeDrawer";
 import { UserRound } from "lucide-react";
 
 interface Employee {
@@ -14,20 +16,81 @@ interface Employee {
   imgPublicId?: string;
   imgUrl?: string;
   designationId?: string;
-  designation?: string;
+  designation?: string | { name: string } | null;
   createdAt: string;
   updatedAt: string;
 }
 
+interface Designation {
+  id: string;
+  name: string;
+}
+
 export default function EmployeesPage() {
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [designations, setDesignations] = useState<Designation[]>([]);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isDrawerMounted, setIsDrawerMounted] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
+  const openDrawer = () => {
+    setError("");
+    setIsDrawerMounted(true);
+    requestAnimationFrame(() => setIsDrawerOpen(true));
+  };
+
+  const closeDrawer = () => {
+    setIsDrawerOpen(false);
+    window.setTimeout(() => setIsDrawerMounted(false), 300);
+  };
+
+  const loadEmployees = () =>
     api<{ employees: Employee[] }>("/employees").then((d) =>
       setEmployees(d.employees),
     );
-    // .catch((e) => setError(errMsg(e)));
+
+  useEffect(() => {
+    Promise.all([
+      loadEmployees(),
+      api<{ designations: Designation[] }>("/employees/designations").then(
+        (data) => setDesignations(data.designations),
+      ),
+    ]).catch((e) => setError(errMsg(e)));
   }, []);
+
+  const addEmployee: NonNullable<ComponentProps<"form">["onSubmit"]> = async (
+    event,
+  ) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    setIsSaving(true);
+    setError("");
+
+    try {
+      await api("/employees", {
+        method: "POST",
+        body: JSON.stringify({
+          fullName: formData.get("fullName"),
+          phone: formData.get("phone"),
+          nic: formData.get("nic") || null,
+          notes: formData.get("notes") || null,
+          designationId: formData.get("designationId") || null,
+          designationName: formData.get("designationName") || null,
+        }),
+      });
+      await loadEmployees();
+      const { designations: updatedDesignations } = await api<{
+        designations: Designation[];
+      }>("/employees/designations");
+      setDesignations(updatedDesignations);
+      closeDrawer();
+    } catch (e) {
+      setError(errMsg(e));
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
     <section className="space-y-5">
@@ -37,6 +100,7 @@ export default function EmployeesPage() {
         subtitle="See who’s on site and manage crew assignments."
         isAddButtonVisible={true}
         addButtonText="Add Employee"
+        onAddButtonClick={openDrawer}
       />
 
       <PageSummary
@@ -110,7 +174,9 @@ export default function EmployeesPage() {
                         </div>
                       </th>
                       <td className="px-4 py-3.5">
-                        {employee.designation || "—"}
+                        {typeof employee.designation === "string"
+                          ? employee.designation || "—"
+                          : employee.designation?.name || "—"}
                       </td>
                       <td className="px-4 py-3.5 text-muted">
                         {employee.nic || "—"}
@@ -135,6 +201,17 @@ export default function EmployeesPage() {
           </div>
         </div>
       </div>
+
+      {isDrawerMounted && (
+        <AddNewEmployeeDrawer
+          isDrawerOpen={isDrawerOpen}
+          isSaving={isSaving}
+          error={error}
+          designations={designations}
+          closeDrawer={closeDrawer}
+          handleSubmit={addEmployee}
+        />
+      )}
     </section>
   );
 }

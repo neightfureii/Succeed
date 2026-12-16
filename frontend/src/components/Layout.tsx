@@ -149,7 +149,10 @@ export default function Layout() {
             Account
           </div>
           <div className="flex justify-between">
-            <div className="flex items-center gap-3 rounded-xl p-2.5 cursor-pointer">
+            <NavLink
+              to="/profile"
+              className="flex items-center gap-3 rounded-xl p-2.5 cursor-pointer"
+            >
               <span className="rounded-full bg-white p-3">
                 {/* <img src={user?.displayName} alt="Profile Image" /> */}
                 <User />
@@ -162,7 +165,7 @@ export default function Layout() {
                   {user?.role ?? "Staff"}
                 </p>
               </div>
-            </div>
+            </NavLink>
             <button
               type="button"
               onClick={() => {

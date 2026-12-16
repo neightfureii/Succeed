@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { errMsg } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import Alert from "../components/Alert";
@@ -10,19 +10,14 @@ import { APP_NAME } from "../brand";
 
 export default function LoginPage() {
   const { user, loading, login } = useAuth();
-  const location = useLocation();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const from =
-    (location.state as { from?: { pathname: string } } | null)?.from
-      ?.pathname ?? "/";
-
   if (loading) return null;
-  if (user) return <Navigate to={from} replace />;
+  if (user) return <Navigate to="/" replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
