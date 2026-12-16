@@ -1,11 +1,9 @@
 export type Role = 'member' | 'manager' | 'admin';
 
 export interface User {
-  id: number;
+  id: string;
   email: string;
-  username: string;
   displayName: string;
-  bio: string | null;
   role: Role;
 }
 

@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { APP_DESCRIPTION, APP_MARK, APP_NAME } from "../brand";
+import { errMsg } from "../api";
+import ConfirmDialog from "./ConfirmDialog";
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[0.92rem] font-medium no-underline transition-colors ${
@@ -24,16 +26,32 @@ const navLink = ({ isActive }: { isActive: boolean }) =>
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/inventory", label: "Inventory", icon: Package },
   { to: "/projects", label: "Projects", icon: BuildingComplex },
+  { to: "/inventory", label: "Inventory", icon: Package },
   { to: "/accounts", label: "Accounts", icon: Calculator },
 ];
 
 export default function Layout() {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   const closeSidebar = () => setSidebarOpen(false);
+
+  const confirmLogout = async () => {
+    setLoggingOut(true);
+    setLogoutError("");
+    try {
+      await logout();
+      setLogoutDialogOpen(false);
+    } catch (error) {
+      setLogoutError(`Could not log out: ${errMsg(error)}`);
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-canvas text-ink">
@@ -146,7 +164,12 @@ export default function Layout() {
               </div>
             </div>
             <button
-              onClick={logout}
+              type="button"
+              onClick={() => {
+                setLogoutError("");
+                setLogoutDialogOpen(true);
+              }}
+              aria-label="Log out"
               className="justify-center text-white cursor-pointer"
             >
               <LogOut />
@@ -154,6 +177,20 @@ export default function Layout() {
           </div>
         </div>
       </aside>
+
+      <ConfirmDialog
+        open={logoutDialogOpen}
+        title="Log out?"
+        description="Are you sure you want to log out of your account?"
+        confirmLabel="Log out"
+        loading={loggingOut}
+        error={logoutError}
+        onConfirm={confirmLogout}
+        onCancel={() => {
+          setLogoutDialogOpen(false);
+          setLogoutError("");
+        }}
+      />
 
       {/* Main Content Wrapper */}
       <div className="flex min-w-0 flex-1 flex-col">

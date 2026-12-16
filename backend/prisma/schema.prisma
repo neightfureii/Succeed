@@ -7,6 +7,10 @@ datasource db {
   provider = "postgresql"
 }
 
+// ==========================================
+// 1. AUTHENTICATION
+// ==========================================
+
 enum Role {
   member
   manager
@@ -14,16 +18,105 @@ enum Role {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
+  id           String   @id @default(cuid())
   email        String   @unique
-  username     String   @unique
   passwordHash String   @map("password_hash")
-  displayName  String   @map("display_name")
   role         Role     @default(member)
-  phone        String   @unique
   isActive     Boolean  @default(true) @map("is_active")
+
+  employeeId   String?  @unique @map("employee_id")
+  employee     Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@map("users")
+}
+
+// ==========================================
+// 2. EMPLOYEES & DESIGNATIONS
+// ==========================================
+
+model Designation {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String?
+
+  employees   Employee[]
+
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("designations")
+}
+
+model Employee {
+  id            String       @id @default(cuid())
+  fullName      String       @map("full_name")
+  phone         String       @unique
+  nic           String?      @unique
+  notes         String?
+
+  // Cloudinary Profile Photo
+  imgPublicId   String?      @map("img_public_id")
+  imgUrl        String?      @map("img_url")
+
+  designationId String?      @map("designation_id")
+  designation   Designation? @relation(fields: [designationId], references: [id], onDelete: SetNull)
+
+  user          User?
+
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  @@map("employees")
+}
+
+// ==========================================
+// 3. CLIENTS & PROJECTS
+// ==========================================
+
+enum ProjectStatus {
+  PLANNING
+  ON_TRACK
+  DELAYED
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+model Client {
+  id        String    @id @default(cuid())
+  fullName  String    @map("full_name")
+  email     String?
+  phone     String    @unique
+  address   String?
+  nic       String    @unique
+
+  projects  Project[]
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("clients")
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  name        String
+  description String?
+  status      ProjectStatus @default(PLANNING)
+  address     String?
+
+  // Cloudinary Cover Image
+  imgPublicId String?       @map("img_public_id")
+  imgUrl      String?       @map("img_url")
+
+  clientId    String?       @map("client_id")
+  client      Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@map("projects")
 }

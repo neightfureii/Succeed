@@ -15,11 +15,11 @@ router.get('/', async (_req, res) => {
     select: {
       id: true,
       email: true,
-      username: true,
-      displayName: true,
+      employeeId: true,
       role: true,
       isActive: true,
       createdAt: true,
+      employee: { select: { fullName: true } },
     },
   });
   res.json({ users });

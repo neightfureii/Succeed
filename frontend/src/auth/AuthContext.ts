@@ -2,8 +2,7 @@ import { createContext, useContext } from 'react';
 import type { User } from '../api';
 
 export interface RegisterInput {
-  username: string;
-  displayName: string;
+  employeeId: string;
   email: string;
   password: string;
 }

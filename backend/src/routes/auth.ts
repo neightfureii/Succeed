@@ -5,7 +5,7 @@ import { rateLimit } from "express-rate-limit";
 import { prisma } from "../db/prisma.js";
 import { config } from "../config.js";
 import { requireAuth } from "../middleware/auth.js";
-import { HttpError, optText, prismaCode } from "../lib/http.js";
+import { HttpError, prismaCode } from "../lib/http.js";
 import type { User } from "../generated/prisma/client.js";
 
 const router = Router();
@@ -26,11 +26,12 @@ const cookieOpts = {
   maxAge: 8 * 60 * 60 * 1000,
 };
 
-const publicUser = (u: User) => ({
+type UserWithEmployee = User & { employee: { fullName: string } | null };
+
+const publicUser = (u: UserWithEmployee) => ({
   id: u.id,
   email: u.email,
-  username: u.username,
-  displayName: u.displayName,
+  displayName: u.employee?.fullName ?? "Admin",
   role: u.role,
 });
 
@@ -41,25 +42,25 @@ function startSession(res: Response, user: User) {
   res.cookie("token", token, cookieOpts);
 }
 
+router.get("/employees", async (_req, res) => {
+  const employees = await prisma.employee.findMany({
+    where: { user: null },
+    select: { id: true, fullName: true },
+    orderBy: { fullName: "asc" },
+  });
+  res.json({ employees });
+});
+
 router.post("/register", authLimiter, async (req, res) => {
-  const { email, username, displayName, password, phone } = req.body ?? {};
-  if (typeof phone !== "string" || phone.trim().length < 7) {
-    throw new HttpError(400, "A valid phone number is required");
+  const { employeeId, email, password } = req.body ?? {};
+  if (typeof employeeId !== "string" || employeeId.trim().length === 0) {
+    throw new HttpError(400, "Select your employee record");
   }
-
-  const normalizedPhone = phone.trim();
-
   if (
     typeof email !== "string" ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
   ) {
     throw new HttpError(400, "A valid email is required");
-  }
-  if (typeof username !== "string" || !/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-    throw new HttpError(
-      400,
-      "Username must be 3-20 letters, numbers or underscores",
-    );
   }
   if (
     typeof password !== "string" ||
@@ -68,24 +69,34 @@ router.post("/register", authLimiter, async (req, res) => {
   ) {
     throw new HttpError(400, "Password must be 8-72 characters");
   }
-  const name = optText(displayName, "Display name", 60) ?? username;
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId.trim() },
+    select: { id: true, user: { select: { id: true } } },
+  });
+  if (!employee) throw new HttpError(404, "Employee record not found");
+  if (employee.user) {
+    throw new HttpError(409, "This employee already has an account");
+  }
+
   const passwordHash = await bcrypt.hash(password, 12);
 
   try {
     const user = await prisma.user.create({
       data: {
         email: email.trim().toLowerCase(),
-        username: username.toLowerCase(),
-        displayName: name,
         passwordHash,
-        phone: normalizedPhone,
+        employeeId: employee.id,
       },
+      include: { employee: { select: { fullName: true } } },
     });
     startSession(res, user);
     res.status(201).json({ user: publicUser(user) });
   } catch (err) {
     if (prismaCode(err) === "P2002")
-      throw new HttpError(409, 'Email, username, or phone already taken');
+      throw new HttpError(
+        409,
+        "Email is already registered or this employee already has an account",
+      );
     throw err;
   }
 });
@@ -98,11 +109,12 @@ router.post("/login", authLimiter, async (req, res) => {
     !identifier ||
     !password
   ) {
-    throw new HttpError(400, "Email/username and password required");
+    throw new HttpError(400, "Email and password required");
   }
   const id = identifier.trim().toLowerCase();
-  const user = await prisma.user.findFirst({
-    where: { OR: [{ email: id }, { username: id }] },
+  const user = await prisma.user.findUnique({
+    where: { email: id },
+    include: { employee: { select: { fullName: true } } },
   });
   const ok =
     user &&
@@ -121,20 +133,11 @@ router.post("/logout", (_req, res) => {
 });
 
 router.get("/me", requireAuth, async (req, res) => {
-  const user = await prisma.user.findUnique({ where: { id: req.user!.sub } });
-  if (!user) throw new HttpError(401, "User not found");
-  res.json({ user: publicUser(user) });
-});
-
-router.patch("/me", requireAuth, async (req, res) => {
-  const displayName = optText(req.body?.displayName, "Display name", 60);
-  if (displayName === null)
-    throw new HttpError(400, "Display name cannot be empty");
-  const bio = optText(req.body?.bio, "Bio", 500);
-  const user = await prisma.user.update({
+  const user = await prisma.user.findUnique({
     where: { id: req.user!.sub },
-    data: { displayName, bio },
+    include: { employee: { select: { fullName: true } } },
   });
+  if (!user) throw new HttpError(401, "User not found");
   res.json({ user: publicUser(user) });
 });
 

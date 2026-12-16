@@ -5,7 +5,7 @@ import { prisma } from '../db/prisma.js';
 import type { Role } from '../generated/prisma/client.js';
 
 export interface AuthUser {
-  sub: number;
+  sub: string;
   role: Role;
 }
 
@@ -24,10 +24,13 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return;
   }
 
-  let userId: number;
+  let userId: string;
   try {
     const payload = jwt.verify(token, config.jwtSecret) as unknown as { sub?: string };
-    userId = Number(payload.sub);
+    if (typeof payload.sub !== 'string' || payload.sub.length === 0) {
+      throw new Error('Invalid session subject');
+    }
+    userId = payload.sub;
   } catch {
     res.status(401).json({ error: 'Invalid or expired session' });
     return;

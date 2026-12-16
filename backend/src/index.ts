@@ -7,6 +7,7 @@ import { config } from './config.js';
 import { HttpError } from './lib/http.js';
 import authRoutes from './routes/auth.js';
 import usersRoutes from './routes/users.js';
+import employeesRoutes from './routes/employees.js';
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.get('/api/health', (_req, res) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
+app.use('/api/employees', employeesRoutes);
 
 // Express 5 forwards async errors here automatically
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {

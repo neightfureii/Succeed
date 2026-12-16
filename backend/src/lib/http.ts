@@ -8,11 +8,12 @@ export class HttpError extends Error {
   }
 }
 
-export function idParam(value: unknown): number {
+export function idParam(value: unknown): string {
   const raw = Array.isArray(value) ? value[0] : value;
-  const n = typeof raw === 'string' ? Number(raw) : NaN;
-  if (!Number.isInteger(n) || n <= 0) throw new HttpError(400, 'Invalid id');
-  return n;
+  if (typeof raw !== 'string' || raw.trim().length === 0) {
+    throw new HttpError(400, 'Invalid id');
+  }
+  return raw.trim();
 }
 
 export function prismaCode(err: unknown): string | undefined {

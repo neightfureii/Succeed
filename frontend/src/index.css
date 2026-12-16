@@ -1,40 +1,39 @@
-
 @import "tailwindcss";
 
 :root {
   color-scheme: light;
 
   /* Backgrounds */
-  --canvas: #F7F4EC;
-  --surface: #FFFEFB;
-  --surface-2: #EEE8DB;
+  --canvas: #f7f4ec;
+  --surface: #fffefb;
+  --surface-2: #eee8db;
 
-  --main-bg: #142F27;
-  --main-hover: #DAF483;
+  --main-bg: #142f27;
+  --main-hover: #daf483;
   --main-hover-muted: #daf483b9;
 
   /* Text */
-  --ink: #152B24;
-  --muted: #716F78;
-  --white: #FFFFFF;
+  --ink: #152b24;
+  --muted: #6c736c;
+  --white: #ffffff;
 
   /* Borders */
-  --line: #E3DCCF;
+  --line: #e3dccf;
 
   /* Brand */
   --primary: #252542;
   --primary-hover: #343454;
-  --primary-soft: #ECE7DA;
-  --on-primary: #FFFFFF;
+  --primary-soft: #ece7da;
+  --on-primary: #ffffff;
 
   /* Brand accent */
-  --accent: #F2A01B;
-  --accent-hover: #D98912;
-  --on-accent: #24233A;
+  --accent: #f2a01b;
+  --accent-hover: #d98912;
+  --on-accent: #24233a;
 
   /* Status */
-  --danger: #DC2626;
-  --success: #16A34A;
+  --danger: #dc2626;
+  --success: #16a34a;
 }
 
 @theme inline {
@@ -80,11 +79,7 @@
       rgb(217 137 18 / 28%) 0%,
       transparent 55%
     ),
-    linear-gradient(
-      160deg,
-      #171827,
-      #292A47
-    );
+    linear-gradient(160deg, #171827, #292a47);
 }
 
 /* Base styles */
@@ -93,52 +88,47 @@
     @apply bg-canvas font-sans text-ink antialiased;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     @apply font-display font-semibold leading-tight tracking-tight;
   }
 
-  h1 { @apply text-4xl; }
-  h2 { @apply text-3xl; }
-  h3 { @apply text-xl; }
-  h4 { @apply text-lg; }
+  h1 {
+    @apply text-4xl;
+  }
+  h2 {
+    @apply text-3xl;
+  }
+  h3 {
+    @apply text-xl;
+  }
+  h4 {
+    @apply text-lg;
+  }
 
   a {
-    @apply text-primary no-underline hover:underline;
+    @apply text-main-bg no-underline hover:underline;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-2 outline-offset-2 outline-main-hover;
   }
 
-  input, select, textarea {
+  input,
+  select,
+  textarea {
     @apply rounded-xl border border-line bg-surface px-3 py-2
       text-ink transition;
-    @apply focus:border-accent focus:outline-none
-      focus:ring-3 focus:ring-accent/25;
+    @apply focus:border-main-hover focus:outline-none
+      focus:ring-3 focus:ring-main-hover/25;
   }
 
   input[type="checkbox"],
   input[type="radio"] {
     @apply size-4 p-0;
-    accent-color: var(--accent);
-  }
-
-  table {
-    @apply w-full border-separate border-spacing-0 overflow-hidden
-      rounded-2xl border border-line bg-surface;
-  }
-
-  th {
-    @apply border-b border-line bg-surface-2 px-4 py-2.5
-      text-left text-xs font-semibold uppercase tracking-wide text-muted;
-  }
-
-  td {
-    @apply border-b border-line px-4 py-2.5 text-left;
-  }
-
-  tbody tr:last-child td {
-    @apply border-b-0;
+    accent-color: var(--main-hover);
   }
 }
 
@@ -153,13 +143,13 @@
   }
 
   .btn-primary {
-    @apply border-transparent bg-accent text-on-accent
-      hover:bg-accent-hover;
+    @apply border-transparent bg-main-hover text-main-bg
+      hover:bg-main-hover/80;
   }
 
   .btn-accent {
-    @apply border-transparent bg-accent text-on-accent
-      hover:bg-accent-hover;
+    @apply border-transparent bg-main-hover text-main-bg
+      hover:bg-main-hover/80;
   }
 
   .btn-sm {
