@@ -12,6 +12,9 @@
   --main-hover: #daf483;
   --main-hover-muted: #daf483b9;
 
+  --edit-bg: hsl(228, 100%, 65%);
+  --delete-bg: #f84747;
+
   /* Text */
   --ink: #152b24;
   --muted: #6c736c;
@@ -43,6 +46,8 @@
   --color-main-bg: var(--main-bg);
   --color-main-hover: var(--main-hover);
   --color-main-hover-muted: var(--main-hover-muted);
+  --color-edit-bg: var(--edit-bg);
+  --color-delete-bg: var(--delete-bg);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-white: var(--white);

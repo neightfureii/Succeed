@@ -1,11 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { User } from '../api';
-
-export interface RegisterInput {
-  employeeId: string;
-  email: string;
-  password: string;
-}
+import type { RegisterInput, User } from '../api';
 
 export interface AuthState {
   user: User | null;

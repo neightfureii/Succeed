@@ -32,7 +32,7 @@ export default function DashboardPage() {
         <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
           {today}
         </p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Site overview</h1>
+        <h1 className="text-3xl font-semibold sm:text-4xl">Dashboard</h1>
         <p className="text-sm text-muted">
           Good morning, {firstName}. Here&apos;s what needs your attention.
         </p>

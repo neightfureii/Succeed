@@ -1,26 +1,9 @@
 import { useEffect, useState } from "react";
 import { Bell, ChevronRight, Lock, LogOut, Pen, UserRound } from "lucide-react";
 import PageHeader from "../components/PageHeader";
-import { api, errMsg } from "../api";
+import { api, errMsg, type ProfileUser } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import ConfirmDialog from "../components/ConfirmDialog";
-
-interface ProfileUser {
-  id: string;
-  email: string;
-  role: string;
-  isActive: boolean;
-  createdAt: string;
-  employee: {
-    id: string;
-    fullName: string;
-    phone: string;
-    nic: string | null;
-    notes: string | null;
-    imgUrl: string | null;
-    designation: { id: string; name: string } | null;
-  } | null;
-}
 
 const ProfilePage = () => {
   const { logout } = useAuth();

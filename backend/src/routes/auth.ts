@@ -44,7 +44,7 @@ function startSession(res: Response, user: User) {
 
 router.get("/employees", async (_req, res) => {
   const employees = await prisma.employee.findMany({
-    where: { user: null },
+    where: { user: null, isActive: true },
     select: { id: true, fullName: true },
     orderBy: { fullName: "asc" },
   });
@@ -71,9 +71,11 @@ router.post("/register", authLimiter, async (req, res) => {
   }
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId.trim() },
-    select: { id: true, user: { select: { id: true } } },
+    select: { id: true, isActive: true, user: { select: { id: true } } },
   });
-  if (!employee) throw new HttpError(404, "Employee record not found");
+  if (!employee || !employee.isActive) {
+    throw new HttpError(404, "Active employee record not found");
+  }
   if (employee.user) {
     throw new HttpError(409, "This employee already has an account");
   }

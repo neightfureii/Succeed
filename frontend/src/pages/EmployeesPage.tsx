@@ -1,30 +1,17 @@
 import { useEffect, useState } from "react";
 import type { ComponentProps } from "react";
-import { api, errMsg } from "../api";
+import { api, errMsg, type Designation, type Employee } from "../api";
 import PageHeader from "../components/PageHeader";
 import PageSummary from "../components/PageSummary";
 import PageFilters from "../components/PageFilters";
 import AddNewEmployeeDrawer from "../components/AddNewEmployeeDrawer";
+import EmployeeDetailsDrawer from "../components/EmployeeDetailsDrawer";
 import { UserRound } from "lucide-react";
+import { uploadEmployeeImage } from "../lib/cloudinary";
 
-interface Employee {
-  id: string;
-  fullName: string;
-  phone: string;
-  nic: string;
-  notes?: string;
-  imgPublicId?: string;
-  imgUrl?: string;
-  designationId?: string;
-  designation?: string | { name: string } | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface Designation {
-  id: string;
-  name: string;
-}
+type FormSubmitEvent = Parameters<
+  NonNullable<ComponentProps<"form">["onSubmit"]>
+>[0];
 
 export default function EmployeesPage() {
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -33,6 +20,111 @@ export default function EmployeesPage() {
   const [isDrawerMounted, setIsDrawerMounted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [isDetailsMounted, setIsDetailsMounted] = useState(false);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isUpdatingPhoto, setIsUpdatingPhoto] = useState(false);
+  const [isUpdatingDetails, setIsUpdatingDetails] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
+
+  const openEmployeeDetails = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setIsDetailsMounted(true);
+    requestAnimationFrame(() => setIsDetailsOpen(true));
+  };
+
+  const closeEmployeeDetails = () => {
+    setIsDetailsOpen(false);
+    window.setTimeout(() => {
+      setIsDetailsMounted(false);
+      setSelectedEmployee(null);
+    }, 300);
+  };
+
+  const updateEmployeePhoto = async (file: File) => {
+    if (!selectedEmployee) return;
+    setIsUpdatingPhoto(true);
+    setDetailsError("");
+    try {
+      const image = await uploadEmployeeImage(file);
+      const { employee } = await api<{ employee: Employee }>(
+        `/employees/${selectedEmployee.id}/photo`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            imgPublicId: image.publicId,
+            imgUrl: image.url,
+          }),
+        },
+      );
+      setSelectedEmployee(employee);
+      setEmployees((current) =>
+        current.map((item) => (item.id === employee.id ? employee : item)),
+      );
+    } catch (cause) {
+      setDetailsError(errMsg(cause));
+    } finally {
+      setIsUpdatingPhoto(false);
+    }
+  };
+
+  const updateEmployee = async (event: FormSubmitEvent): Promise<boolean> => {
+      event.preventDefault();
+      if (!selectedEmployee) return false;
+
+      const formData = new FormData(event.currentTarget);
+      setIsUpdatingDetails(true);
+      setDetailsError("");
+      try {
+        const { employee } = await api<{ employee: Employee }>(
+          `/employees/${selectedEmployee.id}`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({
+              fullName: formData.get("fullName"),
+              phone: formData.get("phone"),
+              nic: formData.get("nic") || null,
+              notes: formData.get("notes") || null,
+              designationId:
+                formData.get("designationId") === "other"
+                  ? null
+                  : formData.get("designationId") || null,
+              designationName: formData.get("designationName") || null,
+            }),
+          },
+        );
+        setSelectedEmployee(employee);
+        setEmployees((current) =>
+          current.map((item) => (item.id === employee.id ? employee : item)),
+        );
+        const { designations: updatedDesignations } = await api<{
+          designations: Designation[];
+        }>("/employees/designations");
+        setDesignations(updatedDesignations);
+        return true;
+      } catch (cause) {
+        setDetailsError(errMsg(cause));
+        return false;
+      } finally {
+        setIsUpdatingDetails(false);
+      }
+    };
+
+  const deactivateEmployee = async (): Promise<boolean> => {
+    if (!selectedEmployee) return false;
+    setDetailsError("");
+    try {
+      await api(`/employees/${selectedEmployee.id}`, { method: "DELETE" });
+      setEmployees((current) =>
+        current.filter((item) => item.id !== selectedEmployee.id),
+      );
+      closeEmployeeDetails();
+      return true;
+    } catch (cause) {
+      setDetailsError(errMsg(cause));
+      return false;
+    }
+  };
 
   const openDrawer = () => {
     setError("");
@@ -68,6 +160,11 @@ export default function EmployeesPage() {
     setError("");
 
     try {
+      const photo = formData.get("employeePhoto");
+      const uploadedImage =
+        photo instanceof File && photo.size > 0
+          ? await uploadEmployeeImage(photo)
+          : null;
       await api("/employees", {
         method: "POST",
         body: JSON.stringify({
@@ -77,6 +174,8 @@ export default function EmployeesPage() {
           notes: formData.get("notes") || null,
           designationId: formData.get("designationId") || null,
           designationName: formData.get("designationName") || null,
+          imgPublicId: uploadedImage?.publicId ?? null,
+          imgUrl: uploadedImage?.url ?? null,
         }),
       });
       await loadEmployees();
@@ -154,13 +253,26 @@ export default function EmployeesPage() {
                   employees.map((employee) => (
                     <tr
                       key={employee.id}
-                      className="transition-colors hover:bg-[#FAFBF8]"
+                      tabIndex={0}
+                      aria-label={`View details for ${employee.fullName || "employee"}`}
+                      onClick={() => openEmployeeDetails(employee)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          openEmployeeDetails(employee);
+                        }
+                      }}
+                      className="cursor-pointer transition-colors hover:bg-[#FAFBF8] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-main-bg"
                     >
                       <th scope="row" className="px-5 py-3.5 font-normal">
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#E7ECD9] text-main-bg">
-                            {employee.imgPublicId && employee.imgUrl ? (
-                              <>{/* show image using cloudinary */}</>
+                            {employee.imgUrl ? (
+                              <img
+                                src={employee.imgUrl}
+                                alt=""
+                                className="size-full rounded-lg object-cover"
+                              />
                             ) : (
                               <UserRound
                                 aria-hidden="true"
@@ -210,6 +322,21 @@ export default function EmployeesPage() {
           designations={designations}
           closeDrawer={closeDrawer}
           handleSubmit={addEmployee}
+        />
+      )}
+
+      {isDetailsMounted && selectedEmployee && (
+        <EmployeeDetailsDrawer
+          employee={selectedEmployee}
+          isOpen={isDetailsOpen}
+          isSavingPhoto={isUpdatingPhoto}
+          isSavingDetails={isUpdatingDetails}
+          error={detailsError}
+          designations={designations}
+          onReplacePhoto={updateEmployeePhoto}
+          onUpdate={updateEmployee}
+          onDelete={deactivateEmployee}
+          onClose={closeEmployeeDetails}
         />
       )}
     </section>

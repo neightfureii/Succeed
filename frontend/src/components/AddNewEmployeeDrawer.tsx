@@ -1,11 +1,7 @@
 import type { ComponentProps } from "react";
-import { useState } from "react";
-import { Users, X } from "lucide-react";
-
-interface Designation {
-  id: string;
-  name: string;
-}
+import { useEffect, useState } from "react";
+import { ImagePlus, Users, X } from "lucide-react";
+import type { Designation } from "../api";
 
 interface AddNewEmployeeDrawerProps {
   isDrawerOpen: boolean;
@@ -25,6 +21,18 @@ const AddNewEmployeeDrawer = ({
   handleSubmit,
 }: AddNewEmployeeDrawerProps) => {
   const [selectedDesignation, setSelectedDesignation] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+
+  useEffect(() => {
+    if (!photoFile) {
+      setPhotoPreview("");
+      return;
+    }
+    const previewUrl = URL.createObjectURL(photoFile);
+    setPhotoPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [photoFile]);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -100,6 +108,29 @@ const AddNewEmployeeDrawer = ({
                 className="mt-2 w-full rounded-lg border border-line px-3.5 py-3 text-sm outline-none focus:border-main-hover focus:ring-2 focus:ring-main-hover/20"
               />
             </label>
+            <div>
+              <span className="block text-sm font-medium text-ink">Profile photo</span>
+              <div className="mt-2 flex items-center gap-4">
+                <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-canvas text-muted">
+                  {photoPreview ? (
+                    <img src={photoPreview} alt="Selected employee photo preview" className="size-full object-cover" />
+                  ) : (
+                    <ImagePlus aria-hidden="true" className="size-5" />
+                  )}
+                </span>
+                <label className="cursor-pointer rounded-lg border border-line px-3.5 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas">
+                  Choose image
+                  <input
+                    type="file"
+                    name="employeePhoto"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(event) => setPhotoFile(event.target.files?.[0] ?? null)}
+                  />
+                </label>
+              </div>
+              <p className="mt-2 text-xs text-muted">Image files up to 5 MB.</p>
+            </div>
             <div>
               <label
                 htmlFor="employee-designation"

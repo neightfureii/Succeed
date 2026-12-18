@@ -52,6 +52,7 @@ model Designation {
 
 model Employee {
   id            String       @id @default(cuid())
+  isActive      Boolean      @default(true) @map("is_active")
   fullName      String       @map("full_name")
   phone         String       @unique
   nic           String?      @unique

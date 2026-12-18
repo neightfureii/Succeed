@@ -4,19 +4,6 @@ import PageHeader from "../components/PageHeader";
 import PageSummary from "../components/PageSummary";
 import PageFilters from "../components/PageFilters";
 
-type ProjectStatus = "On track" | "At risk" | "Completed";
-type ProjectFilter = "Active" | "At risk" | "Completed";
-
-interface Project {
-  name: string;
-  city: string;
-  phase: string;
-  completion: number;
-  status: ProjectStatus;
-  nextMilestone: string;
-  dueDate: string;
-}
-
 const projects: Project[] = [
   {
     name: "Palm Grove Residence",
